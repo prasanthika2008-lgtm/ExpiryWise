@@ -1,0 +1,40 @@
+<html>
+<head>
+    <title>ExpiryWise - Register</title>
+</head>
+<body>
+
+    <h1>ExpiryWise</h1>
+    <h2>Create Account</h2>
+
+    {% if error %}
+        <p style="color:red">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Username</label>
+        <input type="text" name="username"
+               minlength="3" maxlength="30" required>
+
+        <br><br>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               minlength="8" required>
+
+        <br><br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p>Already registered?
+        <a href="{{ url_for('login') }}">Login here</a>
+    </p>
+
+</body>
+</html>

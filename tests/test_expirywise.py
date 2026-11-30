@@ -18,9 +18,26 @@ import reminders
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(expiry_app, "DATABASE", str(tmp_path / "test.db"))
-    expiry_app.create_table()
     expiry_app.app.config["TESTING"] = True
-    return expiry_app.app.test_client()
+    expiry_app.app.config["WTF_CSRF_ENABLED"] = False
+
+    expiry_app.create_table()
+    expiry_app.register_user("testuser", "password123")
+
+    test_client = expiry_app.app.test_client()
+
+    conn = expiry_app.get_db()
+    user = conn.execute(
+        "SELECT id FROM users WHERE username=?",
+        ("testuser",)
+    ).fetchone()
+    conn.close()
+
+    with test_client.session_transaction() as session:
+        session["_user_id"] = str(user["id"])
+        session["_fresh"] = True
+
+    return test_client
 
 
 def add(client, name, days, **extra):

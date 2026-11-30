@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ExpiryWise Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h1>Waste Analytics</h1>
+
+    <h3>Total Used: {{ used }}</h3>
+    <h3>Total Wasted: {{ wasted }}</h3>
+    <h3>Waste Percentage: {{ waste_percentage }}%</h3>
+
+    <canvas id="wasteChart"></canvas>
+
+    <script>
+        const monthly = {{ monthly | tojson }};
+
+        const labels = Object.keys(monthly);
+
+        const usedData = labels.map(
+            month => monthly[month].Used
+        );
+
+        const wastedData = labels.map(
+            month => monthly[month].Wasted
+        );
+
+        new Chart(document.getElementById("wasteChart"), {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: "Used",
+                        data: usedData
+                    },
+                    {
+                        label: "Wasted",
+                        data: wastedData
+                    }
+                ]
+            }
+        });
+    </script>
+
+    <br>
+
+    <a href="{{ url_for('index') }}">Home</a>
+
+</body>
+</html>

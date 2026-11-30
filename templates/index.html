@@ -1,232 +1,161 @@
+@'
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ExpiryWise</title>
+    <title>ExpiryWise - Home</title>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f6;
-            color: #222;
-        }
-        header {
-            background: #2e7d32;
-            color: #fff;
-            padding: 28px 18px;
-            text-align: center;
-        }
-        header h1 { margin: 0; font-size: 38px; }
-        header p { margin: 8px 0 0; font-size: 18px; }
-        .container { width: 90%; max-width: 1100px; margin: 28px auto; }
-        .box, .stat, .card, .empty {
-            background: #fff;
-            border-radius: 14px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
-        }
-        .box { padding: 22px; margin-bottom: 24px; }
-        h2 { margin-top: 0; }
-        form { display: flex; gap: 12px; flex-wrap: wrap; }
-        input, select {
-            min-width: 0;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-        button, .button {
-            display: inline-block;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 8px;
-            background: #2e7d32;
-            color: #fff;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 15px;
-        }
-        button:hover, .button:hover { opacity: .88; }
-        .error {
-            background: #fdecea;
-            color: #b71c1c;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-        .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-        .scanner-btn { background: #6a1b9a; }
-        .dashboard-btn { background: #1565c0; }
-        .clear-btn { background: #666; }
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 15px;
-            margin-bottom: 25px;
-        }
-        .stat { text-align: center; padding: 20px; }
-        .stat h3 { margin: 0; font-size: 28px; }
-        .reminder {
-            background: #fff3cd;
-            border-left: 6px solid #ff9800;
-            padding: 18px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-        }
-        .reminder h2 { margin-top: 0; color: #d97706; }
-        .products {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-        .card { padding: 20px; min-width: 0; }
-        .card h3 { margin-top: 0; font-size: 22px; overflow-wrap: anywhere; }
-        .safe { color: #2e7d32; font-weight: bold; }
-        .soon { color: #f57c00; font-weight: bold; }
-        .expired { color: #d32f2f; font-weight: bold; }
-        .recommendation {
-            background: #e8f5e9;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 12px;
-        }
-        .actions { margin-top: 15px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .edit-btn { background: #1976d2; }
-        .delete-btn { background: #d32f2f; }
-        .delete-form { display: inline; margin: 0; }
-        .delete-form button { padding: 9px 14px; }
-        .empty { padding: 30px; text-align: center; }
-        @media (max-width: 600px) {
-            .container { width: 94%; }
-            form:not(.delete-form) { flex-direction: column; }
-            input, select, form:not(.delete-form) button { width: 100%; }
-            header h1 { font-size: 32px; }
-        }
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f5f7fa; }
+        .container { max-width: 1100px; margin: auto; }
+        .card { background: white; padding: 20px; margin: 15px 0; border-radius: 10px; }
+        input, select, button { padding: 10px; margin: 5px; }
+        button { cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background: #e8eef5; }
+        a { margin-right: 12px; }
+        .error { color: red; }
+        .warning { color: #b7791f; }
+        .success { color: green; }
+        .actions form { display: inline; }
     </style>
 </head>
 <body>
-<header>
-    <h1>ExpiryWise</h1>
-    <p>Never miss an expiry date again</p>
-</header>
-
 <div class="container">
-    <section class="box">
-        <h2>➕ Add a Product</h2>
+
+    <h1>ExpiryWise</h1>
+    <p>Welcome, {{ current_user.username }}!</p>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/scanner">Scanner</a>
+        <a href="/export.csv">Export CSV</a>
+
+        <form method="POST" action="/logout" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+
+    <div class="card">
+        <h2>Add Product</h2>
+
         {% if error %}
-        <div class="error">⚠ {{ error }}</div>
+            <p class="error">{{ error }}</p>
         {% endif %}
 
         <form method="POST" action="/">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
             <input type="text" name="name" placeholder="Product name"
-                   value="{{ prefill.name }}" maxlength="100" required>
-            <input type="date" name="expiry_date" value="{{ prefill.expiry_date }}" required>
-            <select name="category" aria-label="Category">
-                {% for c in categories %}
-                <option value="{{ c }}" {% if prefill.category == c %}selected{% endif %}>{{ c }}</option>
+                   value="{{ prefill.name if prefill else '' }}" required>
+
+            <input type="date" name="expiry_date"
+                   value="{{ prefill.expiry_date if prefill else '' }}" required>
+
+            <select name="category">
+                {% for category in categories %}
+                    <option value="{{ category }}"
+                    {% if prefill and prefill.category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
                 {% endfor %}
             </select>
-            <input type="number" name="quantity" value="1" min="1" max="999"
-                   placeholder="Quantity" required>
-            <input type="hidden" name="barcode" value="{{ prefill.barcode }}">
+
+            <input type="number" name="quantity" min="1"
+                   value="{{ prefill.quantity if prefill else 1 }}" required>
+
+            <input type="text" name="barcode" placeholder="Barcode (optional)"
+                   value="{{ prefill.barcode if prefill else '' }}">
+
             <button type="submit">Add Product</button>
         </form>
-        <div class="button-row">
-            <a class="button scanner-btn" href="/scanner">📷 Open Barcode Scanner</a>
-            <a class="button dashboard-btn" href="/dashboard">📊 Dashboard</a>
-        </div>
-    </section>
+    </div>
 
-    <section class="box">
-        <h2>🔎 Search &amp; Filter</h2>
+    <div class="card">
+        <h2>Search and Filter</h2>
         <form method="GET" action="/">
-            <input type="text" name="search" placeholder="Search product..."
-                   value="{{ request.args.get('search', '') }}">
-            <select name="status" aria-label="Filter by status">
-                <option value="">All Statuses</option>
-                <option value="Safe" {% if request.args.get('status') == 'Safe' %}selected{% endif %}>Safe</option>
-                <option value="Expiring Soon" {% if request.args.get('status') == 'Expiring Soon' %}selected{% endif %}>Expiring Soon</option>
-                <option value="Expired" {% if request.args.get('status') == 'Expired' %}selected{% endif %}>Expired</option>
+            <input type="text" name="search" placeholder="Search products">
+
+            <select name="status">
+                <option value="">All Status</option>
+                <option value="Fresh">Fresh</option>
+                <option value="Expiring Soon">Expiring Soon</option>
+                <option value="Expired">Expired</option>
             </select>
-            <select name="category" aria-label="Filter by category">
+
+            <select name="category">
                 <option value="">All Categories</option>
-                {% for c in categories %}
-                <option value="{{ c }}" {% if request.args.get('category') == c %}selected{% endif %}>{{ c }}</option>
+                {% for category in categories %}
+                    <option value="{{ category }}">{{ category }}</option>
                 {% endfor %}
             </select>
-            <button type="submit">Search</button>
-            <a class="button clear-btn" href="/">Clear</a>
+
+            <button type="submit">Apply Filters</button>
+            <a href="/">Clear</a>
         </form>
-    </section>
-
-    <div class="stats">
-        <div class="stat"><h3>{{ total }}</h3><p>Total Products</p></div>
-        <div class="stat"><h3>{{ safe_count }}</h3><p>✓ Safe</p></div>
-        <div class="stat"><h3>{{ soon_count }}</h3><p>⚠ Expiring Soon</p></div>
-        <div class="stat"><h3>{{ expired_count }}</h3><p>✕ Expired</p></div>
     </div>
 
-    {# Prefer the unfiltered count passed by app.py; fall back safely if it is absent. #}
-    {% if reminder_count is defined %}
-        {% set display_reminder_count = reminder_count %}
-    {% else %}
-        {% set display_reminder_count = products | selectattr('status', 'equalto', 'Expiring Soon') | list | length %}
-    {% endif %}
-    {% if display_reminder_count > 0 %}
-    <div class="reminder">
-        <h2>⚠️ Expiry Reminder</h2>
-        <p>{{ display_reminder_count }} product(s) are expiring within 5 days. Please use them soon!</p>
-    </div>
-    {% endif %}
+    <div class="card">
+        <h2>Your Products</h2>
 
-    <h2>🛒 My Products</h2>
-    {% if products %}
-    <div class="products">
-        {% for product in products %}
-        <article class="card">
-            <h3>
-                {% if product.name|lower == 'milk' %}🥛
-                {% elif product.name|lower == 'bread' %}🍞
-                {% elif product.name|lower == 'rice' %}🍚
-                {% else %}📦{% endif %}
-                {{ product.name }}
-            </h3>
-            <p><strong>Category:</strong> {{ product.category }} &nbsp;|&nbsp;
-               <strong>Qty:</strong> {{ product.quantity }}</p>
-            <p><strong>Expiry Date:</strong> {{ product.expiry_date }}</p>
-            <p><strong>Days Left:</strong>
-                {% if product.days_left < 0 %}Expired
-                {% elif product.days_left == 0 %}Expires today
-                {% else %}{{ product.days_left }} days{% endif %}
-            </p>
-            {% if product.status == 'Safe' %}
-                <p class="safe">✓ Safe</p>
-            {% elif product.status == 'Expiring Soon' %}
-                <p class="soon">⚠ Expiring Soon</p>
-            {% else %}
-                <p class="expired">✕ Expired</p>
-            {% endif %}
-            <div class="recommendation">
-                <strong>💡 Recommendation</strong>
-                <p>{{ product.recommendation }}</p>
-            </div>
-            <div class="actions">
-                <a class="button edit-btn" href="/edit/{{ product.id }}">✏ Edit</a>
-                <form class="delete-form" method="POST" action="/delete/{{ product.id }}"
-                      onsubmit="return confirm('Are you sure you want to delete this product?');">
-                    <button class="delete-btn" type="submit">🗑 Delete</button>
-                </form>
-            </div>
-        </article>
-        {% endfor %}
+        {% if products %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Expiry Date</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Recommendation</th>
+                    <th>Usage</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.expiry_date }}</td>
+                    <td>{{ product.category }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>{{ product.status }}</td>
+                    <td>{{ product.recommendation }}</td>
+                    <td>{{ product.usage_status or 'Pending' }}</td>
+                    <td class="actions">
+                        <a href="/edit/{{ product.id }}">Edit</a>
+
+                        <form method="POST" action="/delete/{{ product.id }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Delete</button>
+                        </form>
+
+                        {% if not product.usage_status or product.usage_status == 'Pending' %}
+                        <form method="POST" action="/products/{{ product.id }}/used">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Used</button>
+                        </form>
+
+                        <form method="POST" action="/products/{{ product.id }}/wasted">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit">Wasted</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No products yet. Add your first product above!</p>
+        {% endif %}
     </div>
-    {% else %}
-    <div class="empty">
-        <h3>No products found 📦</h3>
-        <p>Try adding a product or changing your search.</p>
-    </div>
-    {% endif %}
+
 </div>
 </body>
 </html>
+'@ | Set-Content templates/index.html -Encoding UTF8

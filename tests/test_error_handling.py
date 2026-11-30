@@ -95,6 +95,7 @@ def test_server_crash_returns_500(client):
 def real_client():
     """Test client for the real app."""
     real_app.config["TESTING"] = True
+    real_app.config["WTF_CSRF_ENABLED"] = False
 
     with real_app.test_client() as test_client:
         yield test_client

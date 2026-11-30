@@ -1,263 +1,146 @@
+
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ExpiryWise Scanner</title>
-
-
-    <script
-        src="https://unpkg.com/html5-qrcode"
-    ></script>
-
-
-    <style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7f6;
-            color: #222;
-        }
-
-        header {
-            background: linear-gradient(135deg, #2e7d32, #43a047);
-            color: white;
-            text-align: center;
-            padding: 35px 20px;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 36px;
-        }
-
-        header p {
-            margin-top: 10px;
-            font-size: 17px;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 700px;
-            margin: 35px auto;
-        }
-
-        .box {
-            background: white;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-        }
-
-        #reader {
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        .result {
-            background: #e8f5e9;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
-            display: none;
-        }
-
-        .result h3 {
-            margin-top: 0;
-            color: #2e7d32;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            margin-top: 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 15px;
-            border: none;
-            border-radius: 8px;
-            background: #2e7d32;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #256628;
-        }
-
-        .back {
-            display: block;
-            text-align: center;
-            background: #555;
-            color: white;
-            padding: 13px;
-            margin-top: 20px;
-            border-radius: 8px;
-            text-decoration: none;
-        }
-
-        .back:hover {
-            background: #333;
-        }
-
-        .note {
-            background: #fff3cd;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 15px;
-            line-height: 1.5;
-        }
-
-    </style>
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
-
-
 <body>
 
+    <h1>ExpiryWise Scanner</h1>
 
-<header>
+    <a href="{{ url_for('index') }}">Home</a>
 
-    <h1>📷 ExpiryWise Scanner</h1>
+    <h2>Barcode Lookup</h2>
 
-    <p>Scan a product barcode</p>
+    <input type="text" id="barcode" placeholder="Enter barcode">
+    <button type="button" onclick="lookupBarcode()">Search Barcode</button>
 
-</header>
+    <p id="barcodeResult"></p>
 
+    <h2>Expiry Date OCR</h2>
 
-<div class="container">
+    <input type="file" id="image" accept="image/*">
+    <button type="button" onclick="readExpiry()">Read Expiry Date</button>
 
+    <p id="ocrResult"></p>
 
-    <div class="box">
+    <h2>Add Scanned Product</h2>
 
-    <h2>📷 Scan Product</h2>
-    <p>Allow camera access and point it at a barcode. The product name is looked up automatically.</p>
+    <form method="POST" action="{{ url_for('index') }}">
 
-    <div id="reader"></div>
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
 
-    <div class="result" id="result">
+        <label>Product Name</label>
+        <input type="text" id="productName" name="name" required>
 
-        <h3>✅ Barcode Detected!</h3>
-        <p>Barcode: <strong id="barcode"></strong></p>
-        <p id="lookupStatus" style="margin:6px 0;"></p>
+        <br><br>
 
-        <form method="POST" action="/">
+        <label>Expiry Date</label>
+        <input type="date" id="expiryDate" name="expiry_date" required>
 
-            <input type="hidden" name="barcode" id="barcodeField">
+        <br><br>
 
-            <input type="text" name="name" id="productName"
-                   placeholder="Product name" maxlength="100" required>
+        <label>Category</label>
+        <select id="category" name="category">
+            {% for category in categories %}
+                <option value="{{ category }}">{{ category }}</option>
+            {% endfor %}
+        </select>
 
-            <select name="category" id="categoryField"
-                    style="width:100%;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:8px;font-size:15px;">
-                {% for c in categories %}
-                <option value="{{ c }}">{{ c }}</option>
-                {% endfor %}
-            </select>
+        <br><br>
 
-            <input type="number" name="quantity" value="1" min="1" max="999" placeholder="Quantity">
+        <label>Quantity</label>
+        <input type="number" name="quantity" value="1"
+               min="1" max="999" required>
 
-            <label style="display:block;margin-top:14px;font-weight:bold;">Expiry date</label>
-            <input type="date" name="expiry_date" id="expiryField" required>
+        <input type="hidden" id="barcodeValue" name="barcode">
 
-            <div class="note" style="background:#e3f2fd;">
-                📸 <strong>Read expiry date from a photo:</strong> take a clear picture of the printed date.
-                <input type="file" id="photoInput" accept="image/*" capture="environment">
-                <p id="ocrStatus" style="margin:6px 0 0;"></p>
-            </div>
+        <br><br>
 
-            <button type="submit">➕ Add Scanned Product</button>
-        </form>
+        <button type="submit">Save Product</button>
 
-    </div>
+    </form>
 
-    <div class="note">
-        💡 <strong>Tip:</strong> If a barcode is not in the database, or the OCR date is wrong,
-        just type the details yourself. Always check the date before saving.
-    </div>
-
-    <a href="/" class="back">← Back to Dashboard</a>
-
-</div>
-
-</div>
-
-<script>
-let handled = false;
-
-async function onScanSuccess(code) {
-    if (handled) return;           // ignore repeated detections of the same barcode
-    handled = true;
-
-    document.getElementById("barcode").innerText = code;
-    document.getElementById("barcodeField").value = code;
-    document.getElementById("result").style.display = "block";
-    const status = document.getElementById("lookupStatus");
-    status.innerText = "🔎 Looking up product...";
-
-    try {
-        const res = await fetch("/api/barcode/" + encodeURIComponent(code));
-        const info = await res.json();
-        if (info.found) {
-            document.getElementById("productName").value = info.name;
-            document.getElementById("categoryField").value = info.category;
-            status.innerText = "✅ Found: " + info.name;
-        } else {
-            status.innerText = "Product not found. Please enter the name manually.";
+    <script>
+        function csrfToken() {
+            return document.querySelector(
+                'meta[name="csrf-token"]'
+            ).content;
         }
-    } catch (err) {
-        status.innerText = "Lookup failed. Please enter the name manually.";
-    }
-}
 
-function onScanFailure(error) { /* keep scanning */ }
+        async function lookupBarcode() {
+            const code = document.getElementById("barcode").value.trim();
+            const result = document.getElementById("barcodeResult");
 
-new Html5QrcodeScanner("reader", { fps: 10, qrbox: { width: 250, height: 150 } }, false)
-    .render(onScanSuccess, onScanFailure);
+            if (!code) {
+                result.textContent = "Enter a barcode.";
+                return;
+            }
 
-document.getElementById("photoInput").addEventListener("change", async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    const status = document.getElementById("ocrStatus");
-    status.innerText = "⏳ Reading date...";
+            try {
+                const response = await fetch(
+                    "/api/barcode/" + encodeURIComponent(code)
+                );
 
-    const formData = new FormData();
-    formData.append("image", file);
-    try {
-        const res = await fetch("/api/ocr", { method: "POST", body: formData });
-        const data = await res.json();
-        if (data.expiry_date) {
-            document.getElementById("expiryField").value = data.expiry_date;
-            status.innerText = "✅ Detected " + data.expiry_date + ". Please confirm it is correct.";
-        } else {
-            status.innerText = data.error || "No date found. Please enter it manually.";
+                const data = await response.json();
+
+                if (data.found) {
+                    document.getElementById("productName").value = data.name;
+                    document.getElementById("category").value = data.category;
+                    document.getElementById("barcodeValue").value = code;
+                    result.textContent = "Product found!";
+                } else {
+                    result.textContent = data.error || "Product not found.";
+                }
+
+            } catch (error) {
+                result.textContent = "Barcode lookup failed.";
+            }
         }
-    } catch (err) {
-        status.innerText = "Could not read the photo. Please enter the date manually.";
-    }
-});
-</script>
+
+        async function readExpiry() {
+            const file = document.getElementById("image").files[0];
+            const result = document.getElementById("ocrResult");
+
+            if (!file) {
+                result.textContent = "Select an image first.";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("image", file);
+
+            try {
+                const response = await fetch("/api/ocr", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": csrfToken()
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.expiry_date) {
+                    document.getElementById("expiryDate").value =
+                        data.expiry_date;
+
+                    result.textContent =
+                        "Expiry date detected: " + data.expiry_date;
+                } else {
+                    result.textContent =
+                        data.error || "Could not detect expiry date.";
+                }
+
+            } catch (error) {
+                result.textContent = "OCR request failed.";
+            }
+        }
+    </script>
 
 </body>
-
 </html>
